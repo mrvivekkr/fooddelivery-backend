@@ -1,0 +1,190 @@
+package com.fooddelivery.service;
+
+import com.fooddelivery.dto.*;
+import com.fooddelivery.exception.BadRequestException;
+import com.fooddelivery.exception.ResourceNotFoundException;
+import com.fooddelivery.exception.UnauthorizedException;
+import com.fooddelivery.model.*;
+import com.fooddelivery.repository.*;
+import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.math.BigDecimal;
+import java.time.LocalDateTime;
+import java.util.List;
+import java.util.stream.Collectors;
+
+@Service
+@RequiredArgsConstructor
+public class OrderService {
+    private final OrderRepository orderRepository;
+    private final RestaurantRepository restaurantRepository;
+    private final MealRepository mealRepository;
+    private final CouponRepository couponRepository;
+    private final BlockedUserRepository blockedUserRepository;
+
+    @Transactional
+    public OrderResponse createOrder(OrderRequest request, User customer) {
+        Restaurant restaurant = restaurantRepository.findById(request.getRestaurantId())
+                .orElseThrow(() -> new ResourceNotFoundException("Restaurant not found"));
+
+        // Check if user is blocked
+        if (blockedUserRepository.existsByRestaurantAndUser(restaurant, customer)) {
+            throw new BadRequestException("You are blocked from ordering from this restaurant");
+        }
+
+        Order order = new Order();
+        order.setCustomer(customer);
+        order.setRestaurant(restaurant);
+        order.setDate(LocalDateTime.now());
+        order.setStatus(OrderStatus.PLACED);
+        order.setTipAmount(request.getTipAmount() != null ? request.getTipAmount() : BigDecimal.ZERO);
+
+        // Apply coupon if provided
+        Coupon coupon = null;
+        if (request.getCouponCode() != null && !request.getCouponCode().isEmpty()) {
+            coupon = couponRepository.findByCode(request.getCouponCode())
+                    .orElseThrow(() -> new ResourceNotFoundException("Invalid coupon code"));
+            order.setCoupon(coupon);
+        }
+
+        // Create order items and calculate total
+        BigDecimal subtotal = BigDecimal.ZERO;
+        for (OrderItemRequest itemRequest : request.getItems()) {
+            Meal meal = mealRepository.findById(itemRequest.getMealId())
+                    .orElseThrow(() -> new ResourceNotFoundException("Meal not found: " + itemRequest.getMealId()));
+
+            if (!meal.getRestaurant().getId().equals(restaurant.getId())) {
+                throw new BadRequestException("All meals must be from the same restaurant");
+            }
+
+            OrderItem orderItem = new OrderItem();
+            orderItem.setOrder(order);
+            orderItem.setMeal(meal);
+            orderItem.setQuantity(itemRequest.getQuantity());
+            orderItem.setPrice(meal.getPrice());
+            order.getItems().add(orderItem);
+
+            subtotal = subtotal.add(meal.getPrice().multiply(BigDecimal.valueOf(itemRequest.getQuantity())));
+        }
+
+        // Apply discount if coupon exists
+        BigDecimal discountAmount = BigDecimal.ZERO;
+        if (coupon != null) {
+            discountAmount = subtotal.multiply(coupon.getDiscountPercentage()).divide(BigDecimal.valueOf(100));
+        }
+
+        order.setTotalAmount(subtotal.subtract(discountAmount).add(order.getTipAmount()));
+
+        order = orderRepository.save(order);
+        return toResponse(order);
+    }
+
+    public List<OrderResponse> getOrdersByCustomer(User customer,
+                                                   LocalDateTime startDate, LocalDateTime endDate, OrderStatus status) {
+        List<Order> orders = orderRepository.findListByCustomerWithFilters(customer, startDate, endDate, status);
+        return orders.stream()
+                .sorted((o1, o2) -> o2.getDate().compareTo(o1.getDate()))
+                .map(this::toResponse)
+                .collect(Collectors.toList());
+    }
+
+    public List<OrderResponse> getOrdersByRestaurant(Restaurant restaurant,
+                                                      LocalDateTime startDate, LocalDateTime endDate, OrderStatus status) {
+        List<Order> orders = orderRepository.findListByRestaurantWithFilters(restaurant, startDate, endDate, status);
+        return orders.stream()
+                .sorted((o1, o2) -> o2.getDate().compareTo(o1.getDate()))
+                .map(this::toResponse)
+                .collect(Collectors.toList());
+    }
+
+    public OrderResponse getOrderById(Long id) {
+        Order order = orderRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Order not found"));
+        return toResponse(order);
+    }
+
+    @Transactional
+    public OrderResponse updateOrderStatus(Long id, OrderStatusUpdateRequest request, User user) {
+        Order order = orderRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Order not found"));
+
+        OrderStatus newStatus = request.getStatus();
+        OrderStatus currentStatus = order.getStatus();
+
+        // Validate status transition based on user role
+        if (user.getRole() == User.Role.CUSTOMER) {
+            // Customers can only cancel or mark as received
+            if (newStatus == OrderStatus.CANCELED && currentStatus == OrderStatus.PLACED) {
+                order.setStatus(newStatus);
+            } else if (newStatus == OrderStatus.RECEIVED && currentStatus == OrderStatus.DELIVERED) {
+                order.setStatus(newStatus);
+            } else {
+                throw new BadRequestException("Invalid status transition for customer");
+            }
+        } else if (user.getRole() == User.Role.RESTAURANT_OWNER) {
+            // Restaurant owners can cancel, process, mark in route, or mark delivered
+            if (!order.getRestaurant().getOwner().getId().equals(user.getId())) {
+                throw new UnauthorizedException("You can only update orders for your own restaurants");
+            }
+
+            if (newStatus == OrderStatus.CANCELED && (currentStatus == OrderStatus.PLACED || currentStatus == OrderStatus.PROCESSING)) {
+                order.setStatus(newStatus);
+            } else if (newStatus == OrderStatus.PROCESSING && currentStatus == OrderStatus.PLACED) {
+                order.setStatus(newStatus);
+            } else if (newStatus == OrderStatus.IN_ROUTE && currentStatus == OrderStatus.PROCESSING) {
+                order.setStatus(newStatus);
+            } else if (newStatus == OrderStatus.DELIVERED && currentStatus == OrderStatus.IN_ROUTE) {
+                order.setStatus(newStatus);
+            } else {
+                throw new BadRequestException("Invalid status transition");
+            }
+        } else {
+            throw new UnauthorizedException("Unauthorized");
+        }
+
+        order = orderRepository.save(order);
+        return toResponse(order);
+    }
+
+    private OrderResponse toResponse(Order order) {
+        BigDecimal discountAmount = BigDecimal.ZERO;
+        if (order.getCoupon() != null) {
+            BigDecimal subtotal = order.getItems().stream()
+                    .map(item -> item.getPrice().multiply(BigDecimal.valueOf(item.getQuantity())))
+                    .reduce(BigDecimal.ZERO, BigDecimal::add);
+            discountAmount = subtotal.multiply(order.getCoupon().getDiscountPercentage()).divide(BigDecimal.valueOf(100));
+        }
+
+        return new OrderResponse(
+                order.getId(),
+                order.getCustomer().getId(),
+                order.getCustomer().getName(),
+                order.getRestaurant().getId(),
+                order.getRestaurant().getName(),
+                order.getItems().stream().map(this::toItemResponse).collect(Collectors.toList()),
+                order.getDate(),
+                order.getTotalAmount(),
+                order.getStatus(),
+                order.getTipAmount() != null ? order.getTipAmount() : BigDecimal.ZERO,
+                order.getCoupon() != null ? order.getCoupon().getCode() : null,
+                discountAmount
+        );
+    }
+
+    private OrderItemResponse toItemResponse(OrderItem item) {
+        return new OrderItemResponse(
+                item.getId(),
+                item.getMeal().getId(),
+                item.getMeal().getName(),
+                item.getQuantity(),
+                item.getPrice()
+        );
+    }
+}
+
