@@ -23,11 +23,12 @@ public class MealService {
     private final RestaurantRepository restaurantRepository;
 
     @Transactional
-    public MealResponse createMeal(Long restaurantId, MealRequest request, User owner) {
+    public MealResponse createMeal(Long restaurantId, MealRequest request, User user) {
         Restaurant restaurant = restaurantRepository.findById(restaurantId)
                 .orElseThrow(() -> new ResourceNotFoundException("Restaurant not found"));
 
-        if (!restaurant.getOwner().getId().equals(owner.getId())) {
+        // Allow ADMIN or restaurant owner
+        if (!user.getRole().equals(User.Role.ADMIN) && !restaurant.getOwner().getId().equals(user.getId())) {
             throw new UnauthorizedException("You can only add meals to your own restaurants");
         }
 
@@ -58,11 +59,12 @@ public class MealService {
     }
 
     @Transactional
-    public MealResponse updateMeal(Long id, MealRequest request, User owner) {
+    public MealResponse updateMeal(Long id, MealRequest request, User user) {
         Meal meal = mealRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Meal not found"));
 
-        if (!meal.getRestaurant().getOwner().getId().equals(owner.getId())) {
+        // Allow ADMIN or restaurant owner
+        if (!user.getRole().equals(User.Role.ADMIN) && !meal.getRestaurant().getOwner().getId().equals(user.getId())) {
             throw new UnauthorizedException("You can only update meals from your own restaurants");
         }
 
@@ -74,11 +76,12 @@ public class MealService {
     }
 
     @Transactional
-    public void deleteMeal(Long id, User owner) {
+    public void deleteMeal(Long id, User user) {
         Meal meal = mealRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Meal not found"));
 
-        if (!meal.getRestaurant().getOwner().getId().equals(owner.getId())) {
+        // Allow ADMIN or restaurant owner
+        if (!user.getRole().equals(User.Role.ADMIN) && !meal.getRestaurant().getOwner().getId().equals(user.getId())) {
             throw new UnauthorizedException("You can only delete meals from your own restaurants");
         }
 

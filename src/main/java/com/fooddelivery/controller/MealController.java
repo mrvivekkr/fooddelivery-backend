@@ -24,8 +24,8 @@ public class MealController {
     private final MealService mealService;
 
     @PostMapping
-    @PreAuthorize("hasAuthority(T(com.fooddelivery.constants.RoleConstants).RESTAURANT_OWNER)")
-    @Operation(summary = "Create meal", description = "Creates a new meal for a restaurant (Restaurant Owner only)")
+    @PreAuthorize("hasAuthority(T(com.fooddelivery.constants.RoleConstants).RESTAURANT_OWNER) or hasAuthority(T(com.fooddelivery.constants.RoleConstants).ADMIN)")
+    @Operation(summary = "Create meal", description = "Creates a new meal for a restaurant (Restaurant Owner or Admin)")
     public ResponseEntity<MealResponse> createMeal(
             @PathVariable Long restaurantId,
             @Valid @RequestBody MealRequest request,
@@ -46,8 +46,8 @@ public class MealController {
     }
 
     @PutMapping("/{id}")
-    @PreAuthorize("hasAuthority(T(com.fooddelivery.constants.RoleConstants).RESTAURANT_OWNER)")
-    @Operation(summary = "Update meal", description = "Updates meal details (Restaurant Owner only)")
+    @PreAuthorize("hasAuthority(T(com.fooddelivery.constants.RoleConstants).RESTAURANT_OWNER) or hasAuthority(T(com.fooddelivery.constants.RoleConstants).ADMIN)")
+    @Operation(summary = "Update meal", description = "Updates meal details (Restaurant Owner or Admin)")
     public ResponseEntity<MealResponse> updateMeal(
             @PathVariable Long id,
             @Valid @RequestBody MealRequest request,
@@ -56,8 +56,8 @@ public class MealController {
     }
 
     @DeleteMapping("/{id}")
-    @PreAuthorize("hasAuthority(T(com.fooddelivery.constants.RoleConstants).RESTAURANT_OWNER)")
-    @Operation(summary = "Delete meal", description = "Deletes a meal (Restaurant Owner only)")
+    @PreAuthorize("hasAuthority(T(com.fooddelivery.constants.RoleConstants).RESTAURANT_OWNER) or hasAuthority(T(com.fooddelivery.constants.RoleConstants).ADMIN)")
+    @Operation(summary = "Delete meal", description = "Deletes a meal (Restaurant Owner or Admin)")
     public ResponseEntity<Void> deleteMeal(@PathVariable Long id, @CurrentUser User user) {
         mealService.deleteMeal(id, user);
         return ResponseEntity.noContent().build();

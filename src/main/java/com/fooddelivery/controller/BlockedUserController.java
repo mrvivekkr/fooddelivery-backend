@@ -19,8 +19,8 @@ public class BlockedUserController {
     private final BlockedUserService blockedUserService;
 
     @PostMapping("/{userId}")
-    @PreAuthorize("hasAuthority(T(com.fooddelivery.constants.RoleConstants).RESTAURANT_OWNER)")
-    @Operation(summary = "Block user", description = "Blocks a user from placing orders at a restaurant (Restaurant Owner only)")
+    @PreAuthorize("hasAuthority(T(com.fooddelivery.constants.RoleConstants).RESTAURANT_OWNER) or hasAuthority(T(com.fooddelivery.constants.RoleConstants).ADMIN)")
+    @Operation(summary = "Block user", description = "Blocks a user from placing orders at a restaurant (Restaurant Owner or Admin)")
     public ResponseEntity<Void> blockUser(
             @PathVariable Long restaurantId,
             @PathVariable Long userId,
@@ -30,8 +30,8 @@ public class BlockedUserController {
     }
 
     @DeleteMapping("/{userId}")
-    @PreAuthorize("hasAuthority(T(com.fooddelivery.constants.RoleConstants).RESTAURANT_OWNER)")
-    @Operation(summary = "Unblock user", description = "Unblocks a previously blocked user (Restaurant Owner only)")
+    @PreAuthorize("hasAuthority(T(com.fooddelivery.constants.RoleConstants).RESTAURANT_OWNER) or hasAuthority(T(com.fooddelivery.constants.RoleConstants).ADMIN)")
+    @Operation(summary = "Unblock user", description = "Unblocks a previously blocked user (Restaurant Owner or Admin)")
     public ResponseEntity<Void> unblockUser(
             @PathVariable Long restaurantId,
             @PathVariable Long userId,

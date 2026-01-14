@@ -24,8 +24,8 @@ public class RestaurantController {
     private final RestaurantService restaurantService;
 
     @PostMapping
-    @PreAuthorize("hasAuthority(T(com.fooddelivery.constants.RoleConstants).RESTAURANT_OWNER)")
-    @Operation(summary = "Create restaurant", description = "Creates a new restaurant (Restaurant Owner only)")
+    @PreAuthorize("hasAuthority(T(com.fooddelivery.constants.RoleConstants).RESTAURANT_OWNER) or hasAuthority(T(com.fooddelivery.constants.RoleConstants).ADMIN)")
+    @Operation(summary = "Create restaurant", description = "Creates a new restaurant (Restaurant Owner or Admin)")
     public ResponseEntity<RestaurantResponse> createRestaurant(
             @Valid @RequestBody RestaurantRequest request,
             @CurrentUser User user) {
@@ -52,8 +52,8 @@ public class RestaurantController {
     }
 
     @PutMapping("/{id}")
-    @PreAuthorize("hasAuthority(T(com.fooddelivery.constants.RoleConstants).RESTAURANT_OWNER)")
-    @Operation(summary = "Update restaurant", description = "Updates restaurant details (Restaurant Owner only)")
+    @PreAuthorize("hasAuthority(T(com.fooddelivery.constants.RoleConstants).RESTAURANT_OWNER) or hasAuthority(T(com.fooddelivery.constants.RoleConstants).ADMIN)")
+    @Operation(summary = "Update restaurant", description = "Updates restaurant details (Restaurant Owner or Admin)")
     public ResponseEntity<RestaurantResponse> updateRestaurant(
             @PathVariable Long id,
             @Valid @RequestBody RestaurantRequest request,
@@ -62,8 +62,8 @@ public class RestaurantController {
     }
 
     @DeleteMapping("/{id}")
-    @PreAuthorize("hasAuthority(T(com.fooddelivery.constants.RoleConstants).RESTAURANT_OWNER)")
-    @Operation(summary = "Delete restaurant", description = "Deletes a restaurant (Restaurant Owner only)")
+    @PreAuthorize("hasAuthority(T(com.fooddelivery.constants.RoleConstants).RESTAURANT_OWNER) or hasAuthority(T(com.fooddelivery.constants.RoleConstants).ADMIN)")
+    @Operation(summary = "Delete restaurant", description = "Deletes a restaurant (Restaurant Owner or Admin)")
     public ResponseEntity<Void> deleteRestaurant(@PathVariable Long id, @CurrentUser User user) {
         restaurantService.deleteRestaurant(id, user);
         return ResponseEntity.noContent().build();

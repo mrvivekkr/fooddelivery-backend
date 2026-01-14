@@ -21,11 +21,12 @@ public class BlockedUserService {
     private final UserRepository userRepository;
 
     @Transactional
-    public void blockUser(Long restaurantId, Long userId, User owner) {
+    public void blockUser(Long restaurantId, Long userId, User user) {
         Restaurant restaurant = restaurantRepository.findById(restaurantId)
                 .orElseThrow(() -> new ResourceNotFoundException("Restaurant not found"));
 
-        if (!restaurant.getOwner().getId().equals(owner.getId())) {
+        // Allow ADMIN or restaurant owner
+        if (!user.getRole().equals(User.Role.ADMIN) && !restaurant.getOwner().getId().equals(user.getId())) {
             throw new UnauthorizedException("You can only block users for your own restaurants");
         }
 
@@ -43,11 +44,12 @@ public class BlockedUserService {
     }
 
     @Transactional
-    public void unblockUser(Long restaurantId, Long userId, User owner) {
+    public void unblockUser(Long restaurantId, Long userId, User user) {
         Restaurant restaurant = restaurantRepository.findById(restaurantId)
                 .orElseThrow(() -> new ResourceNotFoundException("Restaurant not found"));
 
-        if (!restaurant.getOwner().getId().equals(owner.getId())) {
+        // Allow ADMIN or restaurant owner
+        if (!user.getRole().equals(User.Role.ADMIN) && !restaurant.getOwner().getId().equals(user.getId())) {
             throw new UnauthorizedException("You can only unblock users for your own restaurants");
         }
 

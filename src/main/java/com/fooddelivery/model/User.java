@@ -30,7 +30,8 @@ public class User {
 
     public enum Role {
         CUSTOMER,
-        RESTAURANT_OWNER
+        RESTAURANT_OWNER,
+        ADMIN
     }
 }
 

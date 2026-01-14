@@ -51,11 +51,12 @@ public class RestaurantService {
     }
 
     @Transactional
-    public RestaurantResponse updateRestaurant(Long id, RestaurantRequest request, User owner) {
+    public RestaurantResponse updateRestaurant(Long id, RestaurantRequest request, User user) {
         Restaurant restaurant = restaurantRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Restaurant not found"));
 
-        if (!restaurant.getOwner().getId().equals(owner.getId())) {
+        // Allow ADMIN or restaurant owner
+        if (!user.getRole().equals(User.Role.ADMIN) && !restaurant.getOwner().getId().equals(user.getId())) {
             throw new UnauthorizedException("You can only update your own restaurants");
         }
 
@@ -66,11 +67,12 @@ public class RestaurantService {
     }
 
     @Transactional
-    public void deleteRestaurant(Long id, User owner) {
+    public void deleteRestaurant(Long id, User user) {
         Restaurant restaurant = restaurantRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Restaurant not found"));
 
-        if (!restaurant.getOwner().getId().equals(owner.getId())) {
+        // Allow ADMIN or restaurant owner
+        if (!user.getRole().equals(User.Role.ADMIN) && !restaurant.getOwner().getId().equals(user.getId())) {
             throw new UnauthorizedException("You can only delete your own restaurants");
         }
 
