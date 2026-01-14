@@ -9,7 +9,6 @@ import com.fooddelivery.repository.*;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
-import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -94,6 +93,33 @@ public class OrderService {
                 .collect(Collectors.toList());
     }
 
+    public PageResponse<OrderResponse> getOrdersByCustomer(User customer,
+                                                          OrderStatus status,
+                                                          int page, int size, String sortBy, String sortDir) {
+        Sort.Direction direction = "asc".equalsIgnoreCase(sortDir) ? Sort.Direction.ASC : Sort.Direction.DESC;
+        
+        // Create PageRequest with sorting
+        PageRequest pageRequest = PageRequest.of(page, size, Sort.by(direction, sortBy));
+        
+        // Fetch orders with pagination and sorting
+        Page<Order> orderPage = orderRepository.findByCustomerWithFilters(
+                customer.getId(), 
+                status, 
+                pageRequest);
+        
+        // Convert to response DTOs
+        List<OrderResponse> content = orderPage.getContent().stream()
+                .map(this::toResponse)
+                .collect(Collectors.toList());
+        
+        return new PageResponse<>(
+                content,
+                orderPage.getNumber(),
+                orderPage.getSize(),
+                orderPage.hasNext()
+        );
+    }
+
     public List<OrderResponse> getOrdersByRestaurant(Restaurant restaurant,
                                                       LocalDateTime startDate, LocalDateTime endDate, OrderStatus status) {
         List<Order> orders = orderRepository.findListByRestaurantWithFilters(restaurant, startDate, endDate, status);
@@ -101,6 +127,43 @@ public class OrderService {
                 .sorted((o1, o2) -> o2.getDate().compareTo(o1.getDate()))
                 .map(this::toResponse)
                 .collect(Collectors.toList());
+    }
+
+    public PageResponse<OrderResponse> getOrdersByRestaurant(Long restaurantId, User user,
+                                                             OrderStatus status,
+                                                             int page, int size, String sortBy, String sortDir) {
+        // Get restaurant and verify access
+        Restaurant restaurant = restaurantRepository.findById(restaurantId)
+                .orElseThrow(() -> new ResourceNotFoundException("Restaurant not found"));
+        
+        // Verify authorization: Allow ADMIN to view any restaurant's orders, 
+        // or restaurant owner to view their own restaurant's orders
+        if (!user.getRole().equals(User.Role.ADMIN) && !restaurant.getOwner().getId().equals(user.getId())) {
+            throw new UnauthorizedException("You can only view orders for your own restaurants");
+        }
+        
+        Sort.Direction direction = "asc".equalsIgnoreCase(sortDir) ? Sort.Direction.ASC : Sort.Direction.DESC;
+        
+        // Create PageRequest with sorting
+        PageRequest pageRequest = PageRequest.of(page, size, Sort.by(direction, sortBy));
+        
+        // Fetch orders with pagination and sorting
+        Page<Order> orderPage = orderRepository.findByRestaurantWithFilters(
+                restaurant.getId(), 
+                status, 
+                pageRequest);
+        
+        // Convert to response DTOs
+        List<OrderResponse> content = orderPage.getContent().stream()
+                .map(this::toResponse)
+                .collect(Collectors.toList());
+        
+        return new PageResponse<>(
+                content,
+                orderPage.getNumber(),
+                orderPage.getSize(),
+                orderPage.hasNext()
+        );
     }
 
     public OrderResponse getOrderById(Long id) {

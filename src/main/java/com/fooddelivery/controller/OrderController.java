@@ -3,12 +3,9 @@ package com.fooddelivery.controller;
 import com.fooddelivery.dto.OrderRequest;
 import com.fooddelivery.dto.OrderResponse;
 import com.fooddelivery.dto.OrderStatusUpdateRequest;
-import com.fooddelivery.exception.ResourceNotFoundException;
-import com.fooddelivery.exception.UnauthorizedException;
+import com.fooddelivery.dto.PageResponse;
 import com.fooddelivery.model.OrderStatus;
-import com.fooddelivery.model.Restaurant;
 import com.fooddelivery.model.User;
-import com.fooddelivery.repository.RestaurantRepository;
 import com.fooddelivery.security.CurrentUser;
 import com.fooddelivery.service.OrderService;
 import io.swagger.v3.oas.annotations.Operation;
@@ -30,7 +27,6 @@ import java.util.List;
 @Tag(name = "Orders", description = "APIs for managing orders")
 public class OrderController {
     private final OrderService orderService;
-    private final RestaurantRepository restaurantRepository;
 
     @PostMapping
     @PreAuthorize("hasAuthority(T(com.fooddelivery.constants.RoleConstants).CUSTOMER)")
@@ -43,31 +39,29 @@ public class OrderController {
 
     @GetMapping("/my-orders")
     @PreAuthorize("hasAuthority(T(com.fooddelivery.constants.RoleConstants).CUSTOMER)")
-    @Operation(summary = "Get my orders", description = "Returns orders for the authenticated customer with optional date and status filters")
-    public ResponseEntity<List<OrderResponse>> getMyOrders(
-            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) LocalDateTime startDate,
-            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) LocalDateTime endDate,
+    @Operation(summary = "Get my orders", description = "Returns paginated orders for the authenticated customer with optional status filter and sorting. Default: page=0, size=20, sortBy=date, sortDir=desc")
+    public ResponseEntity<PageResponse<OrderResponse>> getMyOrders(
             @RequestParam(required = false) OrderStatus status,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "20") int size,
+            @RequestParam(defaultValue = "date") String sortBy,
+            @RequestParam(defaultValue = "desc") String sortDir,
             @CurrentUser User user) {
-        return ResponseEntity.ok(orderService.getOrdersByCustomer(user, startDate, endDate, status));
+        return ResponseEntity.ok(orderService.getOrdersByCustomer(user, status, page, size, sortBy, sortDir));
     }
 
     @GetMapping("/restaurant/{restaurantId}")
-    @PreAuthorize("hasAuthority(T(com.fooddelivery.constants.RoleConstants).RESTAURANT_OWNER)")
-    @Operation(summary = "Get restaurant orders", description = "Returns orders for a specific restaurant with optional date and status filters (Restaurant Owner only)")
-    public ResponseEntity<List<OrderResponse>> getRestaurantOrders(
+    @PreAuthorize("hasAuthority(T(com.fooddelivery.constants.RoleConstants).RESTAURANT_OWNER) or hasAuthority(T(com.fooddelivery.constants.RoleConstants).ADMIN)")
+    @Operation(summary = "Get restaurant orders", description = "Returns paginated orders for a specific restaurant with optional status filter and sorting (Restaurant Owner or Admin). Default: page=0, size=20, sortBy=date, sortDir=desc")
+    public ResponseEntity<PageResponse<OrderResponse>> getRestaurantOrders(
             @PathVariable Long restaurantId,
-            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) LocalDateTime startDate,
-            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) LocalDateTime endDate,
             @RequestParam(required = false) OrderStatus status,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "20") int size,
+            @RequestParam(defaultValue = "date") String sortBy,
+            @RequestParam(defaultValue = "desc") String sortDir,
             @CurrentUser User user) {
-        // Get restaurant and verify ownership
-        Restaurant restaurant = restaurantRepository.findById(restaurantId)
-                .orElseThrow(() -> new ResourceNotFoundException("Restaurant not found"));
-        if (!restaurant.getOwner().getId().equals(user.getId())) {
-            throw new UnauthorizedException("You can only view orders for your own restaurants");
-        }
-        return ResponseEntity.ok(orderService.getOrdersByRestaurant(restaurant, startDate, endDate, status));
+        return ResponseEntity.ok(orderService.getOrdersByRestaurant(restaurantId, user, status, page, size, sortBy, sortDir));
     }
 
     @GetMapping("/{id}")

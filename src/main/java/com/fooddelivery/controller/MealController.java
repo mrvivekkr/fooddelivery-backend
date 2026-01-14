@@ -2,6 +2,7 @@ package com.fooddelivery.controller;
 
 import com.fooddelivery.dto.MealRequest;
 import com.fooddelivery.dto.MealResponse;
+import com.fooddelivery.dto.PageResponse;
 import com.fooddelivery.model.User;
 import com.fooddelivery.security.CurrentUser;
 import com.fooddelivery.service.MealService;
@@ -34,9 +35,14 @@ public class MealController {
     }
 
     @GetMapping
-    @Operation(summary = "Get meals by restaurant", description = "Returns all meals for a specific restaurant (public endpoint)")
-    public ResponseEntity<List<MealResponse>> getMealsByRestaurant(@PathVariable Long restaurantId) {
-        return ResponseEntity.ok(mealService.getMealsByRestaurant(restaurantId));
+    @Operation(summary = "Get meals by restaurant", description = "Returns paginated meals for a specific restaurant (public endpoint). Default: page=0, size=20, sortBy=name, sortDir=asc")
+    public ResponseEntity<PageResponse<MealResponse>> getMealsByRestaurant(
+            @PathVariable Long restaurantId,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "20") int size,
+            @RequestParam(defaultValue = "name") String sortBy,
+            @RequestParam(defaultValue = "asc") String sortDir) {
+        return ResponseEntity.ok(mealService.getMealsByRestaurant(restaurantId, page, size, sortBy, sortDir));
     }
 
     @GetMapping("/{id}")

@@ -416,22 +416,12 @@
 			"name": "Meals",
 			"item": [
 				{
-					"name": "Get Meals by Restaurant",
+					"name": "Get Meals by Restaurant (Paginated - Default)",
 					"request": {
-						"auth": {
-							"type": "bearer",
-							"bearer": [
-								{
-									"key": "token",
-									"value": "{{customer_token}}",
-									"type": "string"
-								}
-							]
-						},
 						"method": "GET",
 						"header": [],
 						"url": {
-							"raw": "{{base_url}}/api/restaurants/{{restaurant_id}}/meals",
+							"raw": "{{base_url}}/api/restaurants/{{restaurant_id}}/meals?page=0&size=20&sortBy=name&sortDir=asc",
 							"host": [
 								"{{base_url}}"
 							],
@@ -440,6 +430,62 @@
 								"restaurants",
 								"{{restaurant_id}}",
 								"meals"
+							],
+							"query": [
+								{
+									"key": "page",
+									"value": "0"
+								},
+								{
+									"key": "size",
+									"value": "20"
+								},
+								{
+									"key": "sortBy",
+									"value": "name"
+								},
+								{
+									"key": "sortDir",
+									"value": "asc"
+								}
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Get Meals by Restaurant (Paginated - Sort by Price)",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/api/restaurants/{{restaurant_id}}/meals?page=0&size=20&sortBy=price&sortDir=asc",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"restaurants",
+								"{{restaurant_id}}",
+								"meals"
+							],
+							"query": [
+								{
+									"key": "page",
+									"value": "0"
+								},
+								{
+									"key": "size",
+									"value": "20"
+								},
+								{
+									"key": "sortBy",
+									"value": "price"
+								},
+								{
+									"key": "sortDir",
+									"value": "asc"
+								}
 							]
 						}
 					},
@@ -727,7 +773,7 @@
 					"response": []
 				},
 				{
-					"name": "Get My Orders",
+					"name": "Get My Orders (Paginated - No Filters)",
 					"request": {
 						"method": "GET",
 						"header": [
@@ -737,7 +783,7 @@
 							}
 						],
 						"url": {
-							"raw": "{{base_url}}/api/orders/my-orders",
+							"raw": "{{base_url}}/api/orders/my-orders?page=0&size=20&sortBy=date&sortDir=desc",
 							"host": [
 								"{{base_url}}"
 							],
@@ -745,13 +791,31 @@
 								"api",
 								"orders",
 								"my-orders"
+							],
+							"query": [
+								{
+									"key": "page",
+									"value": "0"
+								},
+								{
+									"key": "size",
+									"value": "20"
+								},
+								{
+									"key": "sortBy",
+									"value": "date"
+								},
+								{
+									"key": "sortDir",
+									"value": "desc"
+								}
 							]
 						}
 					},
 					"response": []
 				},
 				{
-					"name": "Get My Orders with Filters",
+					"name": "Get My Orders (Paginated - With Filters)",
 					"request": {
 						"method": "GET",
 						"header": [
@@ -761,7 +825,7 @@
 							}
 						],
 						"url": {
-							"raw": "{{base_url}}/api/orders/my-orders?startDate=2026-01-13T00:00:00&endDate=2026-01-13T23:59:59&status=PLACED",
+							"raw": "{{base_url}}/api/orders/my-orders?startDate=2026-01-13T00:00:00&endDate=2026-01-13T23:59:59&status=PLACED&page=0&size=20&sortBy=date&sortDir=desc",
 							"host": [
 								"{{base_url}}"
 							],
@@ -782,6 +846,22 @@
 								{
 									"key": "status",
 									"value": "PLACED"
+								},
+								{
+									"key": "page",
+									"value": "0"
+								},
+								{
+									"key": "size",
+									"value": "20"
+								},
+								{
+									"key": "sortBy",
+									"value": "date"
+								},
+								{
+									"key": "sortDir",
+									"value": "desc"
 								}
 							]
 						}
@@ -789,7 +869,7 @@
 					"response": []
 				},
 				{
-					"name": "Get Restaurant Orders",
+					"name": "Get Restaurant Orders (Paginated - No Filters)",
 					"request": {
 						"method": "GET",
 						"header": [
@@ -799,7 +879,50 @@
 							}
 						],
 						"url": {
-							"raw": "{{base_url}}/api/orders/restaurant/{{restaurant_id}}?startDate=2026-01-13T00:00:00&endDate=2026-01-13T23:59:59&status=PLACED",
+							"raw": "{{base_url}}/api/orders/restaurant/{{restaurant_id}}?page=0&size=20&sortBy=date&sortDir=desc",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"orders",
+								"restaurant",
+								"{{restaurant_id}}"
+							],
+							"query": [
+								{
+									"key": "page",
+									"value": "0"
+								},
+								{
+									"key": "size",
+									"value": "20"
+								},
+								{
+									"key": "sortBy",
+									"value": "date"
+								},
+								{
+									"key": "sortDir",
+									"value": "desc"
+								}
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Get Restaurant Orders (Paginated - With Filters)",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{owner_token}}"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/api/orders/restaurant/{{restaurant_id}}?startDate=2026-01-13T00:00:00&endDate=2026-01-13T23:59:59&status=PLACED&page=0&size=20&sortBy=date&sortDir=desc",
 							"host": [
 								"{{base_url}}"
 							],
@@ -821,6 +944,22 @@
 								{
 									"key": "status",
 									"value": "PLACED"
+								},
+								{
+									"key": "page",
+									"value": "0"
+								},
+								{
+									"key": "size",
+									"value": "20"
+								},
+								{
+									"key": "sortBy",
+									"value": "date"
+								},
+								{
+									"key": "sortDir",
+									"value": "desc"
 								}
 							]
 						}

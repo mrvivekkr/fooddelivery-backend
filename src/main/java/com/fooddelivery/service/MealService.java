@@ -2,6 +2,7 @@ package com.fooddelivery.service;
 
 import com.fooddelivery.dto.MealRequest;
 import com.fooddelivery.dto.MealResponse;
+import com.fooddelivery.dto.PageResponse;
 import com.fooddelivery.exception.ResourceNotFoundException;
 import com.fooddelivery.exception.UnauthorizedException;
 import com.fooddelivery.model.Meal;
@@ -10,6 +11,9 @@ import com.fooddelivery.model.User;
 import com.fooddelivery.repository.MealRepository;
 import com.fooddelivery.repository.RestaurantRepository;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -50,6 +54,27 @@ public class MealService {
         return meals.stream()
                 .map(this::toResponse)
                 .collect(Collectors.toList());
+    }
+
+    public PageResponse<MealResponse> getMealsByRestaurant(Long restaurantId, int page, int size, String sortBy, String sortDir) {
+        Restaurant restaurant = restaurantRepository.findById(restaurantId)
+                .orElseThrow(() -> new ResourceNotFoundException("Restaurant not found"));
+
+        Sort.Direction direction = "asc".equalsIgnoreCase(sortDir) ? Sort.Direction.ASC : Sort.Direction.DESC;
+        PageRequest pageRequest = PageRequest.of(page, size, Sort.by(direction, sortBy));
+
+        Page<Meal> mealPage = mealRepository.findByRestaurant(restaurant, pageRequest);
+
+        List<MealResponse> content = mealPage.getContent().stream()
+                .map(this::toResponse)
+                .collect(Collectors.toList());
+
+        return new PageResponse<>(
+                content,
+                mealPage.getNumber(),
+                mealPage.getSize(),
+                mealPage.hasNext()
+        );
     }
 
     public MealResponse getMealById(Long id) {

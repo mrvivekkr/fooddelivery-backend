@@ -33,6 +33,11 @@ public class BlockedUserService {
         User userToBlock = userRepository.findById(userId)
                 .orElseThrow(() -> new ResourceNotFoundException("User not found"));
 
+        // Prevent blocking admin users
+        if (userToBlock.getRole().equals(User.Role.ADMIN)) {
+            throw new BadRequestException("Admin users cannot be blocked");
+        }
+
         if (blockedUserRepository.existsByRestaurantAndUser(restaurant, userToBlock)) {
             throw new BadRequestException("User is already blocked");
         }
