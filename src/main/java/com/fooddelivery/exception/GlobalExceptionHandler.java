@@ -1,6 +1,7 @@
 package com.fooddelivery.exception;
 
 import jakarta.servlet.http.HttpServletRequest;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.AccessDeniedException;
@@ -11,6 +12,7 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
 import java.util.HashMap;
 import java.util.Map;
 
+@Slf4j
 @RestControllerAdvice(basePackages = "com.fooddelivery.controller")
 public class GlobalExceptionHandler {
 
@@ -41,12 +43,7 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler(Exception.class)
     public ResponseEntity<Map<String, String>> handleGenericException(Exception ex, HttpServletRequest request) {
-        // Log the exception to help debug
-        System.err.println("Exception caught in GlobalExceptionHandler:");
-        System.err.println("Request URI: " + request.getRequestURI());
-        System.err.println("Exception type: " + ex.getClass().getName());
-        System.err.println("Exception message: " + ex.getMessage());
-        ex.printStackTrace();
+        log.error("Unexpected error occurred: {} - Request URI: {}", ex.getMessage(), request.getRequestURI(), ex);
 
         Map<String, String> error = new HashMap<>();
         error.put("error", "An unexpected error occurred");
