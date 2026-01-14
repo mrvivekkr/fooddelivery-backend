@@ -14,7 +14,9 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.time.LocalTime;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -84,27 +86,26 @@ public class OrderService {
         return toResponse(order);
     }
 
-    public List<OrderResponse> getOrdersByCustomer(User customer,
-                                                   LocalDateTime startDate, LocalDateTime endDate, OrderStatus status) {
-        List<Order> orders = orderRepository.findListByCustomerWithFilters(customer, startDate, endDate, status);
-        return orders.stream()
-                .sorted((o1, o2) -> o2.getDate().compareTo(o1.getDate()))
-                .map(this::toResponse)
-                .collect(Collectors.toList());
-    }
-
     public PageResponse<OrderResponse> getOrdersByCustomer(User customer,
-                                                          OrderStatus status,
-                                                          int page, int size, String sortBy, String sortDir) {
+                                                           LocalDate startDate, LocalDate endDate,
+                                                           OrderStatus status,
+                                                           int page, int size, String sortBy, String sortDir) {
         Sort.Direction direction = "asc".equalsIgnoreCase(sortDir) ? Sort.Direction.ASC : Sort.Direction.DESC;
         
         // Create PageRequest with sorting
         PageRequest pageRequest = PageRequest.of(page, size, Sort.by(direction, sortBy));
         
         // Fetch orders with pagination and sorting
+        // If startDate is 2026-01-15, we want to search from 2026-01-15T00:00:00
+        LocalDateTime startDateTime = (startDate != null) ? startDate.atStartOfDay() : null;
+
+        // If endDate is 2026-01-15, we want to search until 2026-01-15T23:59:59.999999
+        LocalDateTime endDateTime = (endDate != null) ? endDate.atTime(LocalTime.MAX) : null;
         Page<Order> orderPage = orderRepository.findByCustomerWithFilters(
-                customer.getId(), 
-                status, 
+                customer.getId(),
+                status,
+                startDateTime,
+                endDateTime,
                 pageRequest);
         
         // Convert to response DTOs
@@ -120,16 +121,8 @@ public class OrderService {
         );
     }
 
-    public List<OrderResponse> getOrdersByRestaurant(Restaurant restaurant,
-                                                      LocalDateTime startDate, LocalDateTime endDate, OrderStatus status) {
-        List<Order> orders = orderRepository.findListByRestaurantWithFilters(restaurant, startDate, endDate, status);
-        return orders.stream()
-                .sorted((o1, o2) -> o2.getDate().compareTo(o1.getDate()))
-                .map(this::toResponse)
-                .collect(Collectors.toList());
-    }
-
     public PageResponse<OrderResponse> getOrdersByRestaurant(Long restaurantId, User user,
+                                                             LocalDate startDate, LocalDate endDate,
                                                              OrderStatus status,
                                                              int page, int size, String sortBy, String sortDir) {
         // Get restaurant and verify access
@@ -147,10 +140,19 @@ public class OrderService {
         // Create PageRequest with sorting
         PageRequest pageRequest = PageRequest.of(page, size, Sort.by(direction, sortBy));
         
+        // Convert LocalDate to LocalDateTime for date range filtering
+        // If startDate is 2026-01-15, we want to search from 2026-01-15T00:00:00
+        LocalDateTime startDateTime = (startDate != null) ? startDate.atStartOfDay() : null;
+        
+        // If endDate is 2026-01-15, we want to search until 2026-01-15T23:59:59.999999
+        LocalDateTime endDateTime = (endDate != null) ? endDate.atTime(LocalTime.MAX) : null;
+        
         // Fetch orders with pagination and sorting
         Page<Order> orderPage = orderRepository.findByRestaurantWithFilters(
-                restaurant.getId(), 
-                status, 
+                restaurant.getId(),
+                status,
+                startDateTime,
+                endDateTime,
                 pageRequest);
         
         // Convert to response DTOs

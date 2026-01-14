@@ -18,8 +18,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
-import java.time.LocalDateTime;
-import java.util.List;
+import java.time.LocalDate;
 
 @RestController
 @RequestMapping("/api/orders")
@@ -39,29 +38,33 @@ public class OrderController {
 
     @GetMapping("/my-orders")
     @PreAuthorize("hasAuthority(T(com.fooddelivery.constants.RoleConstants).CUSTOMER)")
-    @Operation(summary = "Get my orders", description = "Returns paginated orders for the authenticated customer with optional status filter and sorting. Default: page=0, size=20, sortBy=date, sortDir=desc")
+    @Operation(summary = "Get my orders", description = "Returns paginated orders for the authenticated customer with optional date range, status filter, and sorting. Default: page=0, size=20, sortBy=date, sortDir=desc")
     public ResponseEntity<PageResponse<OrderResponse>> getMyOrders(
+            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate startDate,
+            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate endDate,
             @RequestParam(required = false) OrderStatus status,
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "20") int size,
             @RequestParam(defaultValue = "date") String sortBy,
             @RequestParam(defaultValue = "desc") String sortDir,
             @CurrentUser User user) {
-        return ResponseEntity.ok(orderService.getOrdersByCustomer(user, status, page, size, sortBy, sortDir));
+        return ResponseEntity.ok(orderService.getOrdersByCustomer(user, startDate, endDate, status, page, size, sortBy, sortDir));
     }
 
     @GetMapping("/restaurant/{restaurantId}")
     @PreAuthorize("hasAuthority(T(com.fooddelivery.constants.RoleConstants).RESTAURANT_OWNER) or hasAuthority(T(com.fooddelivery.constants.RoleConstants).ADMIN)")
-    @Operation(summary = "Get restaurant orders", description = "Returns paginated orders for a specific restaurant with optional status filter and sorting (Restaurant Owner or Admin). Default: page=0, size=20, sortBy=date, sortDir=desc")
+    @Operation(summary = "Get restaurant orders", description = "Returns paginated orders for a specific restaurant with optional date range, status filter, and sorting (Restaurant Owner or Admin). Default: page=0, size=20, sortBy=date, sortDir=desc")
     public ResponseEntity<PageResponse<OrderResponse>> getRestaurantOrders(
             @PathVariable Long restaurantId,
+            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate startDate,
+            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate endDate,
             @RequestParam(required = false) OrderStatus status,
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "20") int size,
             @RequestParam(defaultValue = "date") String sortBy,
             @RequestParam(defaultValue = "desc") String sortDir,
             @CurrentUser User user) {
-        return ResponseEntity.ok(orderService.getOrdersByRestaurant(restaurantId, user, status, page, size, sortBy, sortDir));
+        return ResponseEntity.ok(orderService.getOrdersByRestaurant(restaurantId, user, startDate, endDate, status, page, size, sortBy, sortDir));
     }
 
     @GetMapping("/{id}")
