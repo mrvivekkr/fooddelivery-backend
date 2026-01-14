@@ -1,11 +1,11 @@
 {
 	"info": {
-		"_postman_id": "5ab09ef9-fc17-4073-8867-af89b32267d2",
+		"_postman_id": "dd27f24a-7694-422d-9ca1-60d7fc27cb8e",
 		"name": "Food Delivery API",
 		"description": "Complete API collection for Food Delivery Service",
 		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
 		"_exporter_id": "47263464",
-		"_collection_link": "https://vivekkrmgr-8504711.postman.co/workspace/Vivek-Kumar's-Workspace~67c0554c-0d57-405b-874d-708f16d59232/collection/47263464-5ab09ef9-fc17-4073-8867-af89b32267d2?action=share&source=collection_link&creator=47263464"
+		"_collection_link": "https://vivekkrmgr-8504711.postman.co/workspace/Vivek-Kumar's-Workspace~67c0554c-0d57-405b-874d-708f16d59232/collection/47263464-dd27f24a-7694-422d-9ca1-60d7fc27cb8e?action=share&source=collection_link&creator=47263464"
 	},
 	"item": [
 		{
@@ -262,14 +262,14 @@
 						"method": "GET",
 						"header": [],
 						"url": {
-							"raw": "{{base_url}}/api/restaurants/1",
+							"raw": "{{base_url}}/api/restaurants/{{restaurant_id}}",
 							"host": [
 								"{{base_url}}"
 							],
 							"path": [
 								"api",
 								"restaurants",
-								"1"
+								"{{restaurant_id}}"
 							]
 						}
 					},
@@ -287,7 +287,9 @@
 									"    pm.environment.set(\"restaurant_id\", jsonData.id);",
 									"}"
 								],
-								"type": "text/javascript"
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
 							}
 						}
 					],
@@ -305,7 +307,7 @@
 						],
 						"body": {
 							"mode": "raw",
-							"raw": "{\n  \"name\": \"Pizza Palace\",\n  \"description\": \"Best pizza in town with authentic Italian flavors\"\n}"
+							"raw": "{\n  \"name\": \"Burger Mania\",\n  \"description\": \"Best Burgers in Town\"\n}"
 						},
 						"url": {
 							"raw": "{{base_url}}/api/restaurants",
@@ -336,7 +338,7 @@
 						],
 						"body": {
 							"mode": "raw",
-							"raw": "{\n  \"name\": \"Pizza Palace Updated\",\n  \"description\": \"Updated description - Best pizza in town\"\n}"
+							"raw": "{\n  \"name\": \"Burger Mania\",\n  \"description\": \"Updated description - Best Burgers in town\"\n}"
 						},
 						"url": {
 							"raw": "{{base_url}}/api/restaurants/{{restaurant_id}}",
@@ -421,7 +423,7 @@
 						"method": "GET",
 						"header": [],
 						"url": {
-							"raw": "{{base_url}}/api/restaurants/{{restaurant_id}}/meals?page=0&size=20&sortBy=name&sortDir=asc",
+							"raw": "{{base_url}}/api/restaurants/{{restaurant_id}}/meals",
 							"host": [
 								"{{base_url}}"
 							],
@@ -434,19 +436,23 @@
 							"query": [
 								{
 									"key": "page",
-									"value": "0"
+									"value": "0",
+									"disabled": true
 								},
 								{
 									"key": "size",
-									"value": "20"
+									"value": "20",
+									"disabled": true
 								},
 								{
 									"key": "sortBy",
-									"value": "name"
+									"value": "name",
+									"disabled": true
 								},
 								{
 									"key": "sortDir",
-									"value": "asc"
+									"value": "asc",
+									"disabled": true
 								}
 							]
 						}
@@ -459,7 +465,7 @@
 						"method": "GET",
 						"header": [],
 						"url": {
-							"raw": "{{base_url}}/api/restaurants/{{restaurant_id}}/meals?page=0&size=20&sortBy=price&sortDir=asc",
+							"raw": "{{base_url}}/api/restaurants/{{restaurant_id}}/meals?page=0&size=20&sortBy=price&sortDir=desc",
 							"host": [
 								"{{base_url}}"
 							],
@@ -484,7 +490,7 @@
 								},
 								{
 									"key": "sortDir",
-									"value": "asc"
+									"value": "desc"
 								}
 							]
 						}
@@ -497,7 +503,7 @@
 						"method": "GET",
 						"header": [],
 						"url": {
-							"raw": "{{base_url}}/api/restaurants/{{restaurant_id}}/meals/1",
+							"raw": "{{base_url}}/api/restaurants/{{restaurant_id}}/meals/{{meal_id}}",
 							"host": [
 								"{{base_url}}"
 							],
@@ -506,7 +512,7 @@
 								"restaurants",
 								"{{restaurant_id}}",
 								"meals",
-								"1"
+								"{{meal_id}}"
 							]
 						}
 					},
@@ -522,11 +528,6 @@
 									"if (pm.response.code === 201) {",
 									"    var jsonData = pm.response.json();",
 									"    pm.environment.set(\"meal_id\", jsonData.id);",
-									"    // if (!pm.environment.get(\"meal_ids\")) {",
-									"    //     pm.environment.set(\"meal_ids\", jsonData.id);",
-									"    // } else {",
-									"    //     pm.environment.set(\"meal_ids\", pm.environment.get(\"meal_ids\") + \",\" + jsonData.id);",
-									"    // }",
 									"}"
 								],
 								"type": "text/javascript",
@@ -549,7 +550,7 @@
 						],
 						"body": {
 							"mode": "raw",
-							"raw": "{\n  \"name\": \"Farmhouse pizza\",\n  \"description\": \"Pizza loaded with fresh vegetables\",\n  \"price\": 100\n}"
+							"raw": "{\n  \"name\": \"Classic Cheeseburger\",\n  \"description\": \"Juicy Veg patty with melted cheese\",\n  \"price\": 100\n}"
 						},
 						"url": {
 							"raw": "{{base_url}}/api/restaurants/{{restaurant_id}}/meals",
@@ -575,14 +576,12 @@
 								"exec": [
 									"if (pm.response.code === 201) {",
 									"    var jsonData = pm.response.json();",
-									"    if (!pm.environment.get(\"meal_ids\")) {",
-									"        pm.environment.set(\"meal_ids\", jsonData.id);",
-									"    } else {",
-									"        pm.environment.set(\"meal_ids\", pm.environment.get(\"meal_ids\") + \",\" + jsonData.id);",
-									"    }",
+									"    pm.environment.set(\"meal_id\", jsonData.id);",
 									"}"
 								],
-								"type": "text/javascript"
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
 							}
 						}
 					],
@@ -600,7 +599,7 @@
 						],
 						"body": {
 							"mode": "raw",
-							"raw": "{\n  \"name\": \"Pepperoni Pizza\",\n  \"description\": \"Delicious pizza topped with pepperoni and cheese\",\n  \"price\": 15.99\n}"
+							"raw": "{\n  \"name\": \"Veggie Supreme Burger\",\n  \"description\": \"Delicious Burger topped with Veggies and cheese\",\n  \"price\": 70\n}"
 						},
 						"url": {
 							"raw": "{{base_url}}/api/restaurants/{{restaurant_id}}/meals",
@@ -633,10 +632,10 @@
 						],
 						"body": {
 							"mode": "raw",
-							"raw": "{\n  \"name\": \"Margherita Pizza Deluxe\",\n  \"description\": \"Updated description - Classic pizza with premium ingredients\",\n  \"price\": 14.99\n}"
+							"raw": "{\n  \"name\": \"Veggie Supreme Burger\",\n  \"description\": \"Updated - Delicious Burger topped with Veggies and cheese\",\n  \"price\": 70\n}"
 						},
 						"url": {
-							"raw": "{{base_url}}/api/restaurants/{{restaurant_id}}/meals/1",
+							"raw": "{{base_url}}/api/restaurants/{{restaurant_id}}/meals/{{meal_id}}",
 							"host": [
 								"{{base_url}}"
 							],
@@ -645,7 +644,7 @@
 								"restaurants",
 								"{{restaurant_id}}",
 								"meals",
-								"1"
+								"{{meal_id}}"
 							]
 						}
 					},
@@ -662,7 +661,7 @@
 							}
 						],
 						"url": {
-							"raw": "{{base_url}}/api/restaurants/{{restaurant_id}}/meals/1",
+							"raw": "{{base_url}}/api/restaurants/{{restaurant_id}}/meals/{{meal_id}}",
 							"host": [
 								"{{base_url}}"
 							],
@@ -671,7 +670,7 @@
 								"restaurants",
 								"{{restaurant_id}}",
 								"meals",
-								"1"
+								"{{meal_id}}"
 							]
 						}
 					},
@@ -694,7 +693,9 @@
 									"    pm.environment.set(\"order_id\", jsonData.id);",
 									"}"
 								],
-								"type": "text/javascript"
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
 							}
 						}
 					],
@@ -712,7 +713,7 @@
 						],
 						"body": {
 							"mode": "raw",
-							"raw": "{\n  \"restaurantId\": {{restaurant_id}},\n  \"items\": [\n    {\n      \"mealId\": 1,\n      \"quantity\": 2\n    },\n    {\n      \"mealId\": 2,\n      \"quantity\": 1\n    }\n  ],\n  \"tipAmount\": 2.50\n}"
+							"raw": "{\n  \"restaurantId\": {{restaurant_id}},\n  \"items\": [\n    {\n      \"mealId\": 1,\n      \"quantity\": 2\n    },\n    {\n      \"mealId\": 3,\n      \"quantity\": 1\n    }\n  ],\n  \"tipAmount\": 25\n}"
 						},
 						"url": {
 							"raw": "{{base_url}}/api/orders",
@@ -739,7 +740,9 @@
 									"    pm.environment.set(\"order_id\", jsonData.id);",
 									"}"
 								],
-								"type": "text/javascript"
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
 							}
 						}
 					],
@@ -757,7 +760,7 @@
 						],
 						"body": {
 							"mode": "raw",
-							"raw": "{\n  \"restaurantId\": {{restaurant_id}},\n  \"items\": [\n    {\n      \"mealId\": 1,\n      \"quantity\": 1\n    }\n  ],\n  \"tipAmount\": 1.00,\n  \"couponCode\": \"SAVE10\"\n}"
+							"raw": "{\n  \"restaurantId\": {{restaurant_id}},\n  \"items\": [\n    {\n      \"mealId\": 1,\n      \"quantity\": 1\n    }\n  ],\n  \"tipAmount\": 5,\n  \"couponCode\": \"SAVE10\"\n}"
 						},
 						"url": {
 							"raw": "{{base_url}}/api/orders",
@@ -783,7 +786,7 @@
 							}
 						],
 						"url": {
-							"raw": "{{base_url}}/api/orders/my-orders?page=0&size=20&sortBy=date&sortDir=desc",
+							"raw": "{{base_url}}/api/orders/my-orders",
 							"host": [
 								"{{base_url}}"
 							],
@@ -795,19 +798,28 @@
 							"query": [
 								{
 									"key": "page",
-									"value": "0"
+									"value": "0",
+									"disabled": true
 								},
 								{
 									"key": "size",
-									"value": "20"
+									"value": "20",
+									"disabled": true
 								},
 								{
 									"key": "sortBy",
-									"value": "date"
+									"value": "date",
+									"disabled": true
 								},
 								{
 									"key": "sortDir",
-									"value": "desc"
+									"value": "desc",
+									"disabled": true
+								},
+								{
+									"key": "status",
+									"value": "PLACED",
+									"disabled": true
 								}
 							]
 						}
@@ -825,7 +837,7 @@
 							}
 						],
 						"url": {
-							"raw": "{{base_url}}/api/orders/my-orders?startDate=2026-01-13T00:00:00&endDate=2026-01-13T23:59:59&status=PLACED&page=0&size=20&sortBy=date&sortDir=desc",
+							"raw": "{{base_url}}/api/orders/my-orders?startDate=2026-01-15&endDate=2026-01-15&status=PLACED&page=0&size=20&sortBy=totalAmount&sortDir=asc",
 							"host": [
 								"{{base_url}}"
 							],
@@ -837,11 +849,11 @@
 							"query": [
 								{
 									"key": "startDate",
-									"value": "2026-01-13T00:00:00"
+									"value": "2026-01-15"
 								},
 								{
 									"key": "endDate",
-									"value": "2026-01-13T23:59:59"
+									"value": "2026-01-15"
 								},
 								{
 									"key": "status",
@@ -857,11 +869,11 @@
 								},
 								{
 									"key": "sortBy",
-									"value": "date"
+									"value": "totalAmount"
 								},
 								{
 									"key": "sortDir",
-									"value": "desc"
+									"value": "asc"
 								}
 							]
 						}
@@ -879,7 +891,7 @@
 							}
 						],
 						"url": {
-							"raw": "{{base_url}}/api/orders/restaurant/{{restaurant_id}}?page=0&size=20&sortBy=date&sortDir=desc",
+							"raw": "{{base_url}}/api/orders/restaurant/{{restaurant_id}}",
 							"host": [
 								"{{base_url}}"
 							],
@@ -892,19 +904,23 @@
 							"query": [
 								{
 									"key": "page",
-									"value": "0"
+									"value": "0",
+									"disabled": true
 								},
 								{
 									"key": "size",
-									"value": "20"
+									"value": "20",
+									"disabled": true
 								},
 								{
 									"key": "sortBy",
-									"value": "date"
+									"value": "date",
+									"disabled": true
 								},
 								{
 									"key": "sortDir",
-									"value": "desc"
+									"value": "asc",
+									"disabled": true
 								}
 							]
 						}
@@ -922,7 +938,7 @@
 							}
 						],
 						"url": {
-							"raw": "{{base_url}}/api/orders/restaurant/{{restaurant_id}}?startDate=2026-01-13T00:00:00&endDate=2026-01-13T23:59:59&status=PLACED&page=0&size=20&sortBy=date&sortDir=desc",
+							"raw": "{{base_url}}/api/orders/restaurant/{{restaurant_id}}?startDate=2026-01-15&endDate=2026-01-15&status=PLACED&page=0&size=20&sortBy=date&sortDir=asc",
 							"host": [
 								"{{base_url}}"
 							],
@@ -935,11 +951,11 @@
 							"query": [
 								{
 									"key": "startDate",
-									"value": "2026-01-13T00:00:00"
+									"value": "2026-01-15"
 								},
 								{
 									"key": "endDate",
-									"value": "2026-01-13T23:59:59"
+									"value": "2026-01-15"
 								},
 								{
 									"key": "status",
@@ -959,7 +975,7 @@
 								},
 								{
 									"key": "sortDir",
-									"value": "desc"
+									"value": "asc"
 								}
 							]
 						}
@@ -1204,7 +1220,7 @@
 							}
 						],
 						"url": {
-							"raw": "{{base_url}}/api/restaurants/{{restaurant_id}}/blocked-users/1",
+							"raw": "{{base_url}}/api/restaurants/{{restaurant_id}}/blocked-users/3",
 							"host": [
 								"{{base_url}}"
 							],
@@ -1213,7 +1229,7 @@
 								"restaurants",
 								"{{restaurant_id}}",
 								"blocked-users",
-								"1"
+								"3"
 							]
 						}
 					},
@@ -1230,7 +1246,7 @@
 							}
 						],
 						"url": {
-							"raw": "{{base_url}}/api/restaurants/{{restaurant_id}}/blocked-users/1",
+							"raw": "{{base_url}}/api/restaurants/{{restaurant_id}}/blocked-users/3",
 							"host": [
 								"{{base_url}}"
 							],
@@ -1239,7 +1255,7 @@
 								"restaurants",
 								"{{restaurant_id}}",
 								"blocked-users",
-								"1"
+								"3"
 							]
 						}
 					},
@@ -1285,7 +1301,7 @@
 							}
 						],
 						"url": {
-							"raw": "{{base_url}}/api/admin/users/1",
+							"raw": "{{base_url}}/api/admin/users/2",
 							"host": [
 								"{{base_url}}"
 							],
@@ -1293,7 +1309,7 @@
 								"api",
 								"admin",
 								"users",
-								"1"
+								"2"
 							]
 						}
 					},
@@ -1330,52 +1346,6 @@
 						"body": {
 							"mode": "raw",
 							"raw": "{\n  \"email\": \"newuser@example.com\",\n  \"password\": \"password123\",\n  \"name\": \"New User\",\n  \"role\": \"CUSTOMER\"\n}"
-						},
-						"url": {
-							"raw": "{{base_url}}/api/admin/users",
-							"host": [
-								"{{base_url}}"
-							],
-							"path": [
-								"api",
-								"admin",
-								"users"
-							]
-						}
-					},
-					"response": []
-				},
-				{
-					"name": "Create Admin User",
-					"event": [
-						{
-							"listen": "test",
-							"script": {
-								"exec": [
-									"if (pm.response.code === 201) {",
-									"    var jsonData = pm.response.json();",
-									"    pm.environment.set(\"created_admin_id\", jsonData.id);",
-									"}"
-								],
-								"type": "text/javascript"
-							}
-						}
-					],
-					"request": {
-						"method": "POST",
-						"header": [
-							{
-								"key": "Authorization",
-								"value": "Bearer {{admin_token}}"
-							},
-							{
-								"key": "Content-Type",
-								"value": "application/json"
-							}
-						],
-						"body": {
-							"mode": "raw",
-							"raw": "{\n  \"email\": \"newadmin@example.com\",\n  \"password\": \"adminpassword123\",\n  \"name\": \"New Administrator\",\n  \"role\": \"ADMIN\"\n}"
 						},
 						"url": {
 							"raw": "{{base_url}}/api/admin/users",
