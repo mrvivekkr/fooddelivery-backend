@@ -165,7 +165,26 @@ These are automatically created when the application starts. Use the coupon code
 - **JWT** - Token-based authentication
 - **Maven** - Build tool
 
-## 📦 Postman Collection
+## 📦 API Documentation
+
+### Swagger UI
+
+The application includes Swagger UI for interactive API documentation and testing.
+
+**Access Swagger UI:**
+- URL: `http://localhost:8080/swagger-ui.html`
+- Or: `http://localhost:8080/swagger-ui/index.html`
+
+**Features:**
+- Browse all available APIs
+- Test APIs directly from the browser
+- View request/response schemas
+- Authenticate using JWT tokens (click "Authorize" button)
+- Export OpenAPI specification
+
+**Note:** Public endpoints (like `/api/restaurants`) can be tested without authentication. Protected endpoints require a JWT token - register/login first, then click "Authorize" in Swagger UI and enter: `Bearer <your-token>`
+
+### Postman Collection
 
 Import `FoodDeliveryAPI.postman_collection.json` into Postman for ready-to-use API requests with examples and automatic token management.
 
@@ -174,10 +193,135 @@ Import `FoodDeliveryAPI.postman_collection.json` into Postman for ready-to-use A
 ### H2 (Default - Development)
 No configuration needed. The application uses H2 in-memory database by default.
 
-### PostgreSQL (Production)
-To use PostgreSQL:
-1. Update `application-postgres.properties` with your database credentials
-2. Run with profile: `mvn spring-boot:run -Dspring-boot.run.profiles=postgres`
+### PostgreSQL (Local Development)
+
+The application uses `spring.jpa.hibernate.ddl-auto=update` which automatically creates and updates tables based on your entity classes.
+
+#### Step 1: Start PostgreSQL using Docker (Recommended)
+
+Run PostgreSQL in a Docker container:
+
+```bash
+docker run -d \
+  --name postgres-food \
+  -e POSTGRES_USER=postgres \
+  -e POSTGRES_PASSWORD=postgres \
+  -e POSTGRES_DB=fooddelivery \
+  -p 5432:5432 \
+  -v postgres_data:/var/lib/postgresql/data \
+  postgres:16
+```
+
+**What this does:**
+- Creates a Docker container named `postgres-food`
+- Sets username: `postgres`, password: `postgres`
+- Creates database: `fooddelivery` automatically
+- Maps port 5432 to host
+- Persists data in a Docker volume `postgres_data`
+
+#### Alternative: Install PostgreSQL Locally
+
+**Using pgAdmin (GUI)**
+1. Open pgAdmin
+2. If you see your PostgreSQL server, right-click it → "Connect Server"
+3. Enter your password if prompted
+4. If server is not listed, right-click "Servers" → "Create" → "Server"
+   - **Name**: Local PostgreSQL (or any name)
+   - **Host**: localhost
+   - **Port**: 5432
+   - **Username**: postgres
+   - **Password**: (your PostgreSQL password)
+
+**Create Database (if not using Docker):**
+```bash
+# Connect to PostgreSQL
+psql -U postgres
+
+# Create database
+CREATE DATABASE fooddelivery;
+
+# Exit psql
+\q
+```
+
+#### Step 2: Update Database Credentials (if needed)
+
+The default configuration in `application-postgres.properties` matches the Docker setup:
+```properties
+spring.datasource.url=jdbc:postgresql://localhost:5432/fooddelivery
+spring.datasource.username=postgres
+spring.datasource.password=postgres
+```
+
+If you're using different credentials, update `src/main/resources/application-postgres.properties` accordingly.
+
+#### Step 3: Run Application with PostgreSQL Profile
+
+```bash
+mvn spring-boot:run -Dspring-boot.run.profiles=postgres
+```
+
+**What happens:**
+- Hibernate automatically creates all tables based on your `@Entity` classes
+- Tables are created/updated on application startup
+- All 7 tables are created: `users`, `restaurants`, `meals`, `orders`, `order_items`, `coupons`, `blocked_users`
+- Application connects to PostgreSQL and is ready to use
+
+#### Step 4: Verify Tables
+
+**Using Docker:**
+```bash
+# Connect to PostgreSQL in Docker container
+docker exec -it postgres-food psql -U postgres -d fooddelivery
+
+# List all tables
+\dt
+
+# View data
+SELECT * FROM users;
+SELECT * FROM restaurants;
+SELECT * FROM orders;
+
+# Exit
+\q
+```
+
+**Using pgAdmin:**
+1. In pgAdmin, expand `fooddelivery` database → "Schemas" → "public" → "Tables"
+2. You should see all tables:
+   - `users`
+   - `restaurants`
+   - `meals`
+   - `orders`
+   - `order_items`
+   - `coupons`
+   - `blocked_users`
+
+**Using psql (if installed locally):**
+```sql
+-- Connect
+psql -U postgres -d fooddelivery
+
+-- View all users
+SELECT * FROM users;
+
+-- View all restaurants
+SELECT * FROM restaurants;
+
+-- View all orders
+SELECT * FROM orders;
+```
+
+#### Important Notes
+
+- **Automatic Schema Updates**: With `ddl-auto=update`, Hibernate will automatically:
+  - Create new tables if they don't exist
+  - Add new columns if you add fields to entities
+  - **Won't delete** columns or tables (safe for existing data)
+
+- **SQL Logging**: SQL queries are logged to console (enabled in `application-postgres.properties`)
+
+- **Development Only**: `ddl-auto=update` is convenient for development but should be changed to `validate` or `none` in production
 
 ## 🏗️ Building the Application
 

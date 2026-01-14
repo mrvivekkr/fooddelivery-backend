@@ -11,6 +11,8 @@ import com.fooddelivery.model.User;
 import com.fooddelivery.repository.RestaurantRepository;
 import com.fooddelivery.security.CurrentUser;
 import com.fooddelivery.service.OrderService;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.format.annotation.DateTimeFormat;
@@ -25,12 +27,14 @@ import java.util.List;
 @RestController
 @RequestMapping("/api/orders")
 @RequiredArgsConstructor
+@Tag(name = "Orders", description = "APIs for managing orders")
 public class OrderController {
     private final OrderService orderService;
     private final RestaurantRepository restaurantRepository;
 
     @PostMapping
     @PreAuthorize("hasAuthority(T(com.fooddelivery.constants.RoleConstants).CUSTOMER)")
+    @Operation(summary = "Create order", description = "Creates a new order (Customer only)")
     public ResponseEntity<OrderResponse> createOrder(
             @Valid @RequestBody OrderRequest request,
             @CurrentUser User user) {
@@ -39,6 +43,7 @@ public class OrderController {
 
     @GetMapping("/my-orders")
     @PreAuthorize("hasAuthority(T(com.fooddelivery.constants.RoleConstants).CUSTOMER)")
+    @Operation(summary = "Get my orders", description = "Returns orders for the authenticated customer with optional date and status filters")
     public ResponseEntity<List<OrderResponse>> getMyOrders(
             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) LocalDateTime startDate,
             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) LocalDateTime endDate,
@@ -49,6 +54,7 @@ public class OrderController {
 
     @GetMapping("/restaurant/{restaurantId}")
     @PreAuthorize("hasAuthority(T(com.fooddelivery.constants.RoleConstants).RESTAURANT_OWNER)")
+    @Operation(summary = "Get restaurant orders", description = "Returns orders for a specific restaurant with optional date and status filters (Restaurant Owner only)")
     public ResponseEntity<List<OrderResponse>> getRestaurantOrders(
             @PathVariable Long restaurantId,
             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) LocalDateTime startDate,
@@ -65,11 +71,13 @@ public class OrderController {
     }
 
     @GetMapping("/{id}")
+    @Operation(summary = "Get order by ID", description = "Returns order details by ID")
     public ResponseEntity<OrderResponse> getOrderById(@PathVariable Long id) {
         return ResponseEntity.ok(orderService.getOrderById(id));
     }
 
     @PutMapping("/{id}/status")
+    @Operation(summary = "Update order status", description = "Updates the status of an order based on role and current status")
     public ResponseEntity<OrderResponse> updateOrderStatus(
             @PathVariable Long id,
             @Valid @RequestBody OrderStatusUpdateRequest request,

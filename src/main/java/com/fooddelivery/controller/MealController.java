@@ -5,6 +5,8 @@ import com.fooddelivery.dto.MealResponse;
 import com.fooddelivery.model.User;
 import com.fooddelivery.security.CurrentUser;
 import com.fooddelivery.service.MealService;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
@@ -17,11 +19,13 @@ import java.util.List;
 @RestController
 @RequestMapping("/api/restaurants/{restaurantId}/meals")
 @RequiredArgsConstructor
+@Tag(name = "Meals", description = "APIs for managing restaurant meals")
 public class MealController {
     private final MealService mealService;
 
     @PostMapping
     @PreAuthorize("hasAuthority(T(com.fooddelivery.constants.RoleConstants).RESTAURANT_OWNER)")
+    @Operation(summary = "Create meal", description = "Creates a new meal for a restaurant (Restaurant Owner only)")
     public ResponseEntity<MealResponse> createMeal(
             @PathVariable Long restaurantId,
             @Valid @RequestBody MealRequest request,
@@ -30,17 +34,20 @@ public class MealController {
     }
 
     @GetMapping
+    @Operation(summary = "Get meals by restaurant", description = "Returns all meals for a specific restaurant (public endpoint)")
     public ResponseEntity<List<MealResponse>> getMealsByRestaurant(@PathVariable Long restaurantId) {
         return ResponseEntity.ok(mealService.getMealsByRestaurant(restaurantId));
     }
 
     @GetMapping("/{id}")
+    @Operation(summary = "Get meal by ID", description = "Returns meal details by ID (public endpoint)")
     public ResponseEntity<MealResponse> getMealById(@PathVariable Long id) {
         return ResponseEntity.ok(mealService.getMealById(id));
     }
 
     @PutMapping("/{id}")
     @PreAuthorize("hasAuthority(T(com.fooddelivery.constants.RoleConstants).RESTAURANT_OWNER)")
+    @Operation(summary = "Update meal", description = "Updates meal details (Restaurant Owner only)")
     public ResponseEntity<MealResponse> updateMeal(
             @PathVariable Long id,
             @Valid @RequestBody MealRequest request,
@@ -50,6 +57,7 @@ public class MealController {
 
     @DeleteMapping("/{id}")
     @PreAuthorize("hasAuthority(T(com.fooddelivery.constants.RoleConstants).RESTAURANT_OWNER)")
+    @Operation(summary = "Delete meal", description = "Deletes a meal (Restaurant Owner only)")
     public ResponseEntity<Void> deleteMeal(@PathVariable Long id, @CurrentUser User user) {
         mealService.deleteMeal(id, user);
         return ResponseEntity.noContent().build();
